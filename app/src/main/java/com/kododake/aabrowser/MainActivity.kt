@@ -17,6 +17,7 @@
 
 package com.kododake.aabrowser
 
+import com.kododake.aabrowser.ui.NativeBrowserDock
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
@@ -37,6 +38,7 @@ import com.kododake.aabrowser.main.WebViewWarmupHelper
 import kotlinx.coroutines.CoroutineScope
 
 class MainActivity : AppCompatActivity(), BrowserHostContext {
+    private lateinit var nativeDock: NativeBrowserDock
     private lateinit var binding: ActivityMainBinding
     private lateinit var browserShell: BrowserShellController
     private var pendingPickBackgroundCallback: ((Uri?) -> Unit)? = null
@@ -89,6 +91,8 @@ class MainActivity : AppCompatActivity(), BrowserHostContext {
             binding = binding
         )
         browserShell.initialize(intent, savedInstanceState != null)
+        nativeDock = NativeBrowserDock(this)
+        nativeDock.refresh()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -100,6 +104,7 @@ class MainActivity : AppCompatActivity(), BrowserHostContext {
     override fun onResume() {
         super.onResume()
         browserShell.onResume()
+        nativeDock.refresh()
     }
 
     // Rotation is handled in place (configChanges), so control positions must be reapplied here.
@@ -114,6 +119,7 @@ class MainActivity : AppCompatActivity(), BrowserHostContext {
     }
 
     override fun onDestroy() {
+        nativeDock.destroy()
         browserShell.onDestroy()
         super.onDestroy()
     }

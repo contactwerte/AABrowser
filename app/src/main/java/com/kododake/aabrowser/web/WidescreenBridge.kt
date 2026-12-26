@@ -33,6 +33,11 @@ object WidescreenBridge {
           }
         })();
     """
+    fun activePage(): BrowserPage? = pageRef.get()
+    fun pageBack() { pageRef.get()?.let { if (it.canGoBack()) it.goBack() } }
+    fun pageForward() { pageRef.get()?.let { if (it.canGoForward()) it.goForward() } }
+    fun pageReload() { pageRef.get()?.reload() }
+    fun pageHome(url: String?) { pageRef.get()?.loadUrl(url?.takeIf { it.isNotBlank() } ?: "about:blank") }
     fun cursorToggle() = run(cursorScript("toggle"))
     fun cursorLeft() = run(cursorScript("left"))
     fun cursorRight() = run(cursorScript("right"))
