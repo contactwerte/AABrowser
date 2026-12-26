@@ -1,0 +1,1 @@
+AABrowser isolated test: removes android:appCategory="game" only. This may cause Android Auto to hide the app and will NOT disable driving restrictions. Back up/branch before applying. Run: py -3 apply_category_test.py . ; build from fork and test only while safely parked.
