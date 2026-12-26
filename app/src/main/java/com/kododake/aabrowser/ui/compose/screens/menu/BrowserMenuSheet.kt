@@ -90,6 +90,14 @@ fun BrowserMenuSheet(
 
             Spacer(Modifier.height(12.dp))
 
+            // Widescreen quick navigation dock, reusing Motion callbacks.
+            Row(Modifier.fillMaxWidth()) {
+                TextButton(onClick = { dismissKeyboardBefore(actions.onBack) }, modifier = Modifier.weight(1f)) { Text("Back") }
+                TextButton(onClick = { dismissKeyboardBefore(actions.onForward) }, modifier = Modifier.weight(1f)) { Text("Next") }
+                TextButton(onClick = { dismissKeyboardBefore(actions.onReload) }, modifier = Modifier.weight(1f)) { Text("Reload") }
+                TextButton(onClick = { dismissKeyboardBefore(actions.onHome) }, modifier = Modifier.weight(1f)) { Text("Home") }
+            }
+
             MenuNavigationRow(
                 canGoBack = stateHolder.canGoBack,
                 canGoForward = stateHolder.canGoForward,
@@ -100,6 +108,16 @@ fun BrowserMenuSheet(
             )
 
             Spacer(Modifier.height(10.dp))
+
+            // Optional virtual page cursor. Controls operate on the active WebView page.
+            Row(Modifier.fillMaxWidth()) {
+                TextButton(onClick = { WidescreenBridge.cursorToggle() }, modifier = Modifier.weight(1f)) { Text("Cursor") }
+                TextButton(onClick = { WidescreenBridge.cursorLeft() }, modifier = Modifier.weight(1f)) { Text("←") }
+                TextButton(onClick = { WidescreenBridge.cursorUp() }, modifier = Modifier.weight(1f)) { Text("↑") }
+                TextButton(onClick = { WidescreenBridge.cursorDown() }, modifier = Modifier.weight(1f)) { Text("↓") }
+                TextButton(onClick = { WidescreenBridge.cursorRight() }, modifier = Modifier.weight(1f)) { Text("→") }
+                TextButton(onClick = { WidescreenBridge.cursorClick() }, modifier = Modifier.weight(1f)) { Text("Tap") }
+            }
 
             MenuQuickActionsGrid(
                 onBookmarks = { dismissKeyboardBefore(actions.onBookmarks) },

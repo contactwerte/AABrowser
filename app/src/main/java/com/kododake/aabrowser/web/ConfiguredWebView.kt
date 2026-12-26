@@ -85,7 +85,7 @@ fun configureWebView(
             cacheMode = WebSettings.LOAD_DEFAULT
             allowContentAccess = true
             allowFileAccess = false
-            mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
+            mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
 
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 safeBrowsingEnabled = true
@@ -269,4 +269,3 @@ fun WebView.updateYouTubeAdBlock(enabled: Boolean, reload: Boolean = true) {
         reload()
     }
 }
-
