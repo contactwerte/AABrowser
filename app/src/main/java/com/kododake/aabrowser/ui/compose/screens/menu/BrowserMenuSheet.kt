@@ -17,6 +17,9 @@
 
 package com.kododake.aabrowser.ui.compose.screens.menu
 
+import androidx.compose.foundation.layout.Row
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +37,7 @@ import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.kododake.aabrowser.R
+import com.kododake.aabrowser.web.WidescreenBridge
 import com.kododake.aabrowser.ui.compose.components.ExpressiveBottomSheetContainer
 
 @Composable
@@ -124,6 +128,13 @@ fun BrowserMenuSheet(
                     dismissKeyboardBefore { actions.onFullscreenToggle(checked) }
                 }
             )
+              Spacer(Modifier.height(8.dp))
+              Row(Modifier.fillMaxWidth()) {
+                  TextButton(onClick = { dismissKeyboardBefore { WidescreenBridge.crop() } }, modifier = Modifier.weight(1f)) { Text("Fill") }
+                  TextButton(onClick = { dismissKeyboardBefore { WidescreenBridge.reset() } }, modifier = Modifier.weight(1f)) { Text("Reset") }
+                  TextButton(onClick = { dismissKeyboardBefore { WidescreenBridge.zoomOut() } }, modifier = Modifier.weight(1f)) { Text("Zoom -") }
+                  TextButton(onClick = { dismissKeyboardBefore { WidescreenBridge.zoomIn() } }, modifier = Modifier.weight(1f)) { Text("Zoom +") }
+              }
 
             if (stateHolder.isClusterAvailable) {
                 Spacer(Modifier.height(8.dp))

@@ -43,6 +43,7 @@ import com.kododake.aabrowser.ui.controllers.ClusterPresentation
 import com.kododake.aabrowser.ui.controllers.NavigationButtonUpdater
 import com.kododake.aabrowser.ui.controllers.ProgressIndicatorController
 import com.kododake.aabrowser.ui.controllers.VoiceSearchController
+import com.kododake.aabrowser.web.WidescreenBridge
 import com.kododake.aabrowser.web.BrowserWebMediaController
 import com.kododake.aabrowser.web.isYouTubeUrl
 import com.kododake.aabrowser.web.youtubeSearchUrl
@@ -193,6 +194,7 @@ class BrowserShellController(
         menuFabController.showMenuButtonTemporarily()
         managers.bookmarkManager.refreshBookmarks()
         managers.uiManager.applyQuickActionButtonPreferences()
+        WidescreenBridge.bind(managers.tabManager.activeTab?.page)
         mediaController.startMonitoring()
         handleMediaPlayFromSearchIntent(intent)
         managers.permissionManager.ensureNotificationPermissionIfNeeded(
@@ -277,6 +279,7 @@ class BrowserShellController(
     }
 
     fun onDestroy() {
+        WidescreenBridge.bind(null)
         clusterPresentation?.dismiss()
         voiceSearch.stop()
         mediaController.captureCurrentPosition()
@@ -442,6 +445,7 @@ class BrowserShellController(
     }
 
     override fun onTabChanged(tab: BrowserTab) {
+        WidescreenBridge.bind(tab.page)
         page = tab.page
         currentUrl = tab.currentUrl
         currentPageTitle = tab.currentTitle
