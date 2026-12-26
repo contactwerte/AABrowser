@@ -28,77 +28,10 @@ import com.kododake.aabrowser.R
 import com.kododake.aabrowser.ui.compose.screens.dialogs.DialogViews
 
 object SslErrorHandlerHelper {
-
-    private val allowedSslHosts = HashSet<String>()
-
     fun handleSslError(activity: Activity, handler: SslErrorHandler, error: SslError) {
-        val url = error.url ?: ""
-        val host = runCatching { Uri.parse(url).host?.lowercase() }.getOrNull()
-
-        if (host != null && allowedSslHosts.contains(host)) {
-            handler.proceed()
-            return
-        }
-
-        if (activity.isFinishing || activity.isDestroyed) {
-            handler.cancel()
-            return
-        }
-
-        val primaryError = error.primaryError
-        val errorDescription = getSslErrorDescription(activity, primaryError)
-        val hostLabel = host ?: url
-
-        var dialog: AlertDialog? = null
-        val view = DialogViews.createConfirmationDialogView(
-            context = activity,
-            title = activity.getString(R.string.ssl_error_title),
-            message = activity.getString(R.string.ssl_error_message, hostLabel),
-            hostLabel = activity.getString(R.string.location_access_host_label),
-            hostValue = hostLabel,
-            detailMessage = activity.getString(R.string.ssl_error_reason_prefix) + " " + errorDescription,
-            isDestructive = true,
-            confirmButtonText = activity.getString(R.string.ssl_error_proceed),
-            onConfirm = {
-                try { dialog?.dismiss() } catch (_: Exception) {}
-                if (host != null) {
-                    allowedSslHosts.add(host)
-                }
-                handler.proceed()
-            },
-            dismissButtonText = activity.getString(R.string.ssl_error_cancel),
-            onDismiss = {
-                try { dialog?.dismiss() } catch (_: Exception) {}
-                handler.cancel()
-            }
-        )
-
-        try {
-            dialog = MaterialAlertDialogBuilder(activity, com.google.android.material.R.style.ThemeOverlay_Material3_MaterialAlertDialog)
-                .setView(view)
-                .setCancelable(false)
-                .create()
-            dialog.window?.setBackgroundDrawableResource(android.R.color.transparent)
-            dialog.show()
-            val width = (activity.resources.displayMetrics.widthPixels * 0.9).toInt()
-            dialog.window?.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT)
-        } catch (_: Exception) {
-            handler.cancel()
-        }
+        // Never bypass TLS certificate validation, even after user confirmation.
+        handler.cancel()
     }
 
-    private fun getSslErrorDescription(activity: Activity, errorCode: Int): String {
-        return when (errorCode) {
-            SslError.SSL_EXPIRED -> activity.getString(R.string.ssl_error_expired)
-            SslError.SSL_IDMISMATCH -> activity.getString(R.string.ssl_error_idmismatch)
-            SslError.SSL_UNTRUSTED -> activity.getString(R.string.ssl_error_untrusted)
-            SslError.SSL_NOTYETVALID -> activity.getString(R.string.ssl_error_notyetvalid)
-            SslError.SSL_DATE_INVALID -> activity.getString(R.string.ssl_error_date_invalid)
-            else -> activity.getString(R.string.ssl_error_invalid)
-        }
-    }
-
-    fun clearAllowedSslHosts() {
-        allowedSslHosts.clear()
-    }
+    fun clearAllowedSslHosts() = Unit
 }

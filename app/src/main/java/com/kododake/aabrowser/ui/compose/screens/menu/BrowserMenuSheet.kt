@@ -31,6 +31,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material3.Switch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
@@ -46,6 +49,9 @@ fun BrowserMenuSheet(
     actions: MenuActions,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val dockPrefs = remember(context) { context.getSharedPreferences("aabrowser_wide_dock", android.content.Context.MODE_PRIVATE) }
+    var showDock by remember { mutableStateOf(dockPrefs.getBoolean("enabled", false)) }
     val isReturning = stateHolder.isReturningFromSubscreen
     if (isReturning) {
         stateHolder.isReturningFromSubscreen = false
@@ -90,12 +96,21 @@ fun BrowserMenuSheet(
 
             Spacer(Modifier.height(12.dp))
 
-            // Widescreen quick navigation dock, reusing Motion callbacks.
-            Row(Modifier.fillMaxWidth()) {
-                TextButton(onClick = { dismissKeyboardBefore(actions.onBack) }, modifier = Modifier.weight(1f)) { Text("Back") }
-                TextButton(onClick = { dismissKeyboardBefore(actions.onForward) }, modifier = Modifier.weight(1f)) { Text("Next") }
-                TextButton(onClick = { dismissKeyboardBefore(actions.onReload) }, modifier = Modifier.weight(1f)) { Text("Reload") }
-                TextButton(onClick = { dismissKeyboardBefore(actions.onHome) }, modifier = Modifier.weight(1f)) { Text("Home") }
+            // Optional quick-action row in the Motion menu (not a system overlay).
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text("Quick navigation", modifier = Modifier.weight(1f))
+                Switch(checked = showDock, onCheckedChange = {
+                    showDock = it
+                    dockPrefs.edit().putBoolean("enabled", it).apply()
+                })
+            }
+            if (showDock) {
+                Row(Modifier.fillMaxWidth()) {
+                    TextButton(onClick = { dismissKeyboardBefore(actions.onBack) }, modifier = Modifier.weight(1f)) { Text("Back") }
+                    TextButton(onClick = { dismissKeyboardBefore(actions.onForward) }, modifier = Modifier.weight(1f)) { Text("Next") }
+                    TextButton(onClick = { dismissKeyboardBefore(actions.onReload) }, modifier = Modifier.weight(1f)) { Text("Reload") }
+                    TextButton(onClick = { dismissKeyboardBefore(actions.onHome) }, modifier = Modifier.weight(1f)) { Text("Home") }
+                }
             }
 
             MenuNavigationRow(
