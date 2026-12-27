@@ -140,12 +140,20 @@ internal object BrowserMediaSessionRegistry {
                 }
 
                 override fun onPlayFromSearch(query: String?, extras: android.os.Bundle?) {
-                    activeController?.searchYouTubeFromMediaSession(query, extras)
+                    val controller = activeController
+                    if (controller != null) {
+                        controller.searchYouTubeFromMediaSession(query, extras)
+                    } else {
+                        // No browser open (e.g. the car screen was closed by Waze): search and play audio-only.
+                        appContext?.let { AudioOnlyPlayer.start(it, url = null, searchQuery = query, extras = extras) }
+                    }
                 }
             }, callbackHandler)
         }.also {
             mediaSession = it
             publishResumableState(it)
+            val app = context.applicationContext
+            callbackHandler.post { AudioOnlyPlayer.observeCarConnection(app) }
         }
     }
 
@@ -166,8 +174,18 @@ internal object BrowserMediaSessionRegistry {
         callbackHandler.postDelayed(reannounceSession, FOCUS_GRANT_REANNOUNCE_DELAY_MS)
     }
 
-    @Synchronized
     fun attach(context: Context, controller: BrowserWebMediaController): MediaSessionCompat {
+        // A browser shell (phone or car video screen) opening takes over from the audio-only player.
+        // The player saves its position first, so the shell resumes the same media at the same point.
+        if (!AudioOnlyPlayer.isConstructing && AudioOnlyPlayer.isRunning()) {
+            Log.i(TAG, "Browser shell opened: handing playback over from the audio-only player")
+            AudioOnlyPlayer.stop()
+        }
+        return attachController(context, controller)
+    }
+
+    @Synchronized
+    private fun attachController(context: Context, controller: BrowserWebMediaController): MediaSessionCompat {
         activeController = controller
         currentState = BrowserMediaState.None
         return getSession(context)
@@ -227,8 +245,10 @@ internal object BrowserMediaSessionRegistry {
     fun detach(controller: BrowserWebMediaController) {
         val session: MediaSessionCompat
         val service: BrowserMediaBrowserService?
+        val wasPlaying: Boolean
         synchronized(this) {
             if (activeController !== controller) return
+            wasPlaying = currentState.isPlaying
             activeController = null
             currentState = BrowserMediaState.None
             currentMetadata = null
@@ -239,6 +259,13 @@ internal object BrowserMediaSessionRegistry {
         session.isActive = false
         publishResumableState(session)
         service?.updateForState(BrowserMediaState.None)
+
+        // The shell playing in the car went away (Android Auto ends the navigation session when Waze opens):
+        // keep the sound going audio-only from the saved checkpoint instead of leaving the session dead.
+        if (wasPlaying && !AudioOnlyPlayer.owns(controller) && AudioOnlyPlayer.isInCar()) {
+            Log.i(TAG, "Playing shell closed in the car: continuing audio-only")
+            callbackHandler.post { resumeLastMedia() }
+        }
     }
 
     // With no browser open, expose the last played item as paused so a media host can offer to resume it.
@@ -282,13 +309,15 @@ internal object BrowserMediaSessionRegistry {
         )
     }
 
-    // Opens the browser on the last played page; playback starts once its media is detected (see updateState).
+    // Plays the last played page audio-only (works in the background and while driving); playback starts once its
+    // media is detected (see updateState). Falls back to opening the browser if the player cannot be created.
     private fun resumeLastMedia() {
         val context = appContext ?: return
         val checkpoint = BrowserPreferences.getMediaCheckpoint(context) ?: return
         resumePlaybackRequested = true
         callbackHandler.removeCallbacks(resumeTimeout)
         callbackHandler.postDelayed(resumeTimeout, RESUME_TIMEOUT_MS)
+        if (AudioOnlyPlayer.start(context, checkpoint.pageUrl)) return
         try {
             context.startActivity(
                 Intent(Intent.ACTION_VIEW, Uri.parse(checkpoint.pageUrl), context, MainActivity::class.java)
