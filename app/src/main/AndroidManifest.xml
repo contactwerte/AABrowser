@@ -81,7 +81,6 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
-        </service>
         <!-- Android Automotive only: playback service without the media-browser filter (see AutomotiveMediaPlaybackService). -->
         <service
             android:name=".web.AutomotiveMediaPlaybackService"
