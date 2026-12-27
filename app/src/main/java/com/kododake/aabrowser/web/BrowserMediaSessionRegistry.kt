@@ -33,6 +33,7 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import com.kododake.aabrowser.MainActivity
 import com.kododake.aabrowser.R
+import com.kododake.aabrowser.car.CarVideoLauncher
 import com.kododake.aabrowser.data.BrowserPreferences
 import com.kododake.aabrowser.model.BrowserMediaState
 
@@ -139,6 +140,11 @@ internal object BrowserMediaSessionRegistry {
                     }
                 }
 
+                // "Full Motion" button on the media screen: offers a car notification that reopens the video screen.
+                override fun onCustomAction(action: String?, extras: android.os.Bundle?) {
+                    if (action == CarVideoLauncher.ACTION_SHOW_VIDEO) appContext?.let(CarVideoLauncher::post)
+                }
+
                 override fun onPlayFromSearch(query: String?, extras: android.os.Bundle?) {
                     val controller = activeController
                     if (controller != null) {
@@ -220,7 +226,7 @@ internal object BrowserMediaSessionRegistry {
         // Publish metadata and state before (re)activating: session listeners choose a player when the
         // active-session list changes and read its state right then, so it must already say "playing".
         if (updateMetadata) session.setMetadata(metadata)
-        session.setPlaybackState(playbackState)
+        session.setPlaybackState(withVideoAction(controller.applicationContext, playbackState))
         if (startedPlaying && session.isActive && isAutomotive(controller.applicationContext)) {
             // The active-session list only changes on (de)activation, not when playback starts. Listeners that
             // pick "the playing session" at that moment (the instrument cluster's track feed on the head unit)
@@ -304,6 +310,7 @@ internal object BrowserMediaSessionRegistry {
         session.setPlaybackState(
             PlaybackStateCompat.Builder()
                 .setActions(RESUMABLE_ACTIONS)
+                .apply { appContext?.let { addCustomAction(CarVideoLauncher.customAction(it)) } }
                 .setState(PlaybackStateCompat.STATE_PAUSED, checkpoint.positionMs, 0f)
                 .build()
         )
@@ -350,6 +357,13 @@ internal object BrowserMediaSessionRegistry {
 
     @Synchronized
     fun currentMetadata(): MediaMetadataCompat? = currentMetadata
+
+    // Adds the "Full Motion" button to every playback state the session publishes (not on Android Automotive).
+    private fun withVideoAction(context: Context, state: PlaybackStateCompat): PlaybackStateCompat {
+        if (isAutomotive(context)) return state
+        if (state.customActions.any { it.action == CarVideoLauncher.ACTION_SHOW_VIDEO }) return state
+        return PlaybackStateCompat.Builder(state).addCustomAction(CarVideoLauncher.customAction(context)).build()
+    }
 
     private fun isAutomotive(context: Context): Boolean =
         context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE)

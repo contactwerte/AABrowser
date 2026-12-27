@@ -38,6 +38,7 @@ import android.support.v4.media.session.MediaSessionCompat
 import android.support.v4.media.session.PlaybackStateCompat
 import com.kododake.aabrowser.MainActivity
 import com.kododake.aabrowser.R
+import com.kododake.aabrowser.car.CarVideoLauncher
 import com.kododake.aabrowser.data.BrowserPreferences
 import com.kododake.aabrowser.model.BrowserMediaState
 
@@ -139,6 +140,7 @@ open class BrowserMediaBrowserService : MediaBrowserServiceCompat() {
             ACTION_PAUSE -> mediaSession.controller.transportControls.pause()
             ACTION_PREVIOUS -> mediaSession.controller.transportControls.skipToPrevious()
             ACTION_NEXT -> mediaSession.controller.transportControls.skipToNext()
+            ACTION_SHOW_VIDEO -> CarVideoLauncher.post(this)
         }
         val state = BrowserMediaSessionRegistry.currentState()
         // Started with startForegroundService(): the system kills the whole app (and its playback) unless
@@ -272,6 +274,12 @@ open class BrowserMediaBrowserService : MediaBrowserServiceCompat() {
                 actionPendingIntent(ACTION_NEXT, REQUEST_NEXT)
             )
         }
+        // Phone notification button: shows the "tap for video" notification on the car screen.
+        builder.addAction(
+            R.drawable.ic_fullscreen_browser,
+            getString(R.string.full_screen_app_name),
+            actionPendingIntent(ACTION_SHOW_VIDEO, REQUEST_SHOW_VIDEO)
+        )
         builder.setStyle(
             androidx.media.app.NotificationCompat.MediaStyle()
                 .setMediaSession(mediaSession.sessionToken)
@@ -347,11 +355,13 @@ open class BrowserMediaBrowserService : MediaBrowserServiceCompat() {
         private const val REQUEST_PREVIOUS = 2050
         private const val REQUEST_PLAY_PAUSE = 2051
         private const val REQUEST_NEXT = 2052
+        private const val REQUEST_SHOW_VIDEO = 2053
         internal const val ACTION_UPDATE = "com.carlosrpg.aabrowser.action.MEDIA_UPDATE"
         private const val ACTION_PLAY = "com.carlosrpg.aabrowser.action.MEDIA_PLAY"
         private const val ACTION_PAUSE = "com.carlosrpg.aabrowser.action.MEDIA_PAUSE"
         private const val ACTION_PREVIOUS = "com.carlosrpg.aabrowser.action.MEDIA_PREVIOUS"
         private const val ACTION_NEXT = "com.carlosrpg.aabrowser.action.MEDIA_NEXT"
+        private const val ACTION_SHOW_VIDEO = "com.carlosrpg.aabrowser.action.MEDIA_SHOW_VIDEO"
         private const val TAG = "BrowserMediaService"
         private val TRUSTED_CLIENT_PACKAGES = setOf(
             "com.google.android.projection.gearhead",
