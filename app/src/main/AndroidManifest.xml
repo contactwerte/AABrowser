@@ -13,7 +13,6 @@
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />
     <uses-permission android:name="androidx.car.app.MAP_TEMPLATES" />
     <uses-permission android:name="androidx.car.app.NAVIGATION_TEMPLATES" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <uses-feature
         android:name="android.hardware.touchscreen"
@@ -60,12 +59,14 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
                 <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.CAR_LAUNCHER" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
 
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <category android:name="android.intent.category.CAR_LAUNCHER" />
 
                 <data android:scheme="http" />
                 <data android:scheme="https" />
@@ -80,16 +81,6 @@
                 android:resource="@xml/shortcuts" />
         </activity>
 
-        <service
-            android:name=".web.BrowserMediaBrowserService"
-            android:exported="true"
-            android:foregroundServiceType="mediaPlayback"
-            android:icon="@mipmap/ic_launcher"
-            android:label="@string/app_name"
-            tools:ignore="ExportedService">
-            <intent-filter>
-                <action android:name="android.media.browse.MediaBrowserService" />
-            </intent-filter>
         </service>
         <!-- Android Automotive only: playback service without the media-browser filter (see AutomotiveMediaPlaybackService). -->
         <service
