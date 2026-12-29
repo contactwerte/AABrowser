@@ -213,7 +213,7 @@ try {
     Write-Host "Install with: adb install -r `"<apk>`""
     Write-Host ''
     Write-Host 'If a differently signed build is currently installed, uninstall it once before installing this release:' -ForegroundColor Yellow
-    Write-Host 'adb uninstall com.carlosrpg.aabrowser'
+    Write-Host 'adb uninstall ro.octavian.motion'
     Write-Host "adb install `"<apk>`""
 }
 finally {

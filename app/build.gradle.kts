@@ -26,7 +26,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.carlosrpg.aabrowser"
+        applicationId = "ro.octavian.motion"
         minSdk = 30
         targetSdk = 37
         // CI passes -PappVersionName=X.Y.Z[-suffix]; versionCode is derived so it always grows with the version.
