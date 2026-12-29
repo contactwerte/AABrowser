@@ -4,7 +4,7 @@
   "version": "1.1",
   "description": "Hands cookies from the GeckoView sign-in screen to the app so they can be copied into the WebView.",
   "browser_specific_settings": {
-    "gecko": { "id": "cookie-bridge@motion.carlosrpg" }
+    "gecko": { "id": "cookie-bridge@motion.octavian" }
   },
   "permissions": ["cookies", "nativeMessaging", "geckoViewAddons", "<all_urls>"],
   "background": {

@@ -4,7 +4,7 @@
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
             android:targetPackage="ro.octavian.motion"
-            android:targetClass="com.kododake.aabrowser.MainActivity">
+            android:targetClass="ro.octavian.motion.MainActivity">
             <parameter
                 android:name="media.@type"
                 android:required="true"
@@ -23,7 +23,7 @@
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
             android:targetPackage="ro.octavian.motion"
-            android:targetClass="com.kododake.aabrowser.MainActivity">
+            android:targetClass="ro.octavian.motion.MainActivity">
             <parameter
                 android:name="media.@type"
                 android:required="true"
@@ -45,7 +45,7 @@
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
             android:targetPackage="ro.octavian.motion"
-            android:targetClass="com.kododake.aabrowser.MainActivity">
+            android:targetClass="ro.octavian.motion.MainActivity">
             <parameter
                 android:name="media.@type"
                 android:required="true"
@@ -67,7 +67,7 @@
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
             android:targetPackage="ro.octavian.motion"
-            android:targetClass="com.kododake.aabrowser.MainActivity">
+            android:targetClass="ro.octavian.motion.MainActivity">
             <parameter
                 android:name="media.@type"
                 android:required="true"
@@ -86,7 +86,7 @@
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
             android:targetPackage="ro.octavian.motion"
-            android:targetClass="com.kododake.aabrowser.MainActivity">
+            android:targetClass="ro.octavian.motion.MainActivity">
             <parameter
                 android:name="media.name"
                 android:key="query" />

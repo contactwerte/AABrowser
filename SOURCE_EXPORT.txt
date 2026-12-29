@@ -1,5 +1,5 @@
 ROADLUMA DHU | SOURCE EXPORT
-Generated UTC: 2026-12-29T17:35:56.7684710Z
+Generated UTC: 2026-12-29T19:57:44.8346018Z
 Working-tree files, including uncommitted changes. Paths relative to project root.
 Review for secrets before sharing. Binary files are listed by name only.
 === FILE INVENTORY ===
@@ -45,6 +45,7 @@ SKIP DIRECTORY .gradle
 SKIP DIRECTORY build
 SKIP SENSITIVE samples/legacy-projection-poc/scripts/setup-release-signing.ps1
 SKIP SENSITIVE scripts/setup-release-signing.ps1
+TEXT .gitattributes
 TEXT .github/copilot-instructions.md
 TEXT .github/workflows/build-aab.yml
 TEXT .github/workflows/build-apk.yml
@@ -388,6 +389,11 @@ TEXT scripts/add_license_header.py
 TEXT scripts/build-phone-apk.ps1
 TEXT scripts/generate_icons.ps1
 TEXT settings.gradle.kts
+
+===== BEGIN FILE: .gitattributes =====
+# Auto detect text files and perform LF normalization
+* text=auto
+===== END FILE: .gitattributes =====
 
 ===== BEGIN FILE: .github/copilot-instructions.md =====
 # Copilot instructions for Motion
@@ -780,7 +786,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.carlosrpg.aabrowser"
+        applicationId = "ro.octavian.motion"
         minSdk = 30
         targetSdk = 37
         // CI passes -PappVersionName=X.Y.Z[-suffix]; versionCode is derived so it always grows with the version.
@@ -1038,7 +1044,7 @@ class ExampleInstrumentedTest {
     fun useAppContext() {
         // Context of the app under test.
         val appContext = InstrumentationRegistry.getInstrumentation().targetContext
-        assertEquals("com.carlosrpg.aabrowser", appContext.packageName)
+        assertEquals("ro.octavian.motion", appContext.packageName)
     }
 }
 ===== END FILE: app/src/androidTest/java/com/kododake/aabrowser/ExampleInstrumentedTest.kt =====
@@ -33725,7 +33731,7 @@ unqualifiedResLocale=en
     <capability android:name="actions.intent.PLAY_MEDIA">
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
-            android:targetPackage="com.carlosrpg.aabrowser"
+            android:targetPackage="ro.octavian.motion"
             android:targetClass="com.kododake.aabrowser.MainActivity">
             <parameter
                 android:name="media.@type"
@@ -33744,7 +33750,7 @@ unqualifiedResLocale=en
 
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
-            android:targetPackage="com.carlosrpg.aabrowser"
+            android:targetPackage="ro.octavian.motion"
             android:targetClass="com.kododake.aabrowser.MainActivity">
             <parameter
                 android:name="media.@type"
@@ -33766,7 +33772,7 @@ unqualifiedResLocale=en
 
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
-            android:targetPackage="com.carlosrpg.aabrowser"
+            android:targetPackage="ro.octavian.motion"
             android:targetClass="com.kododake.aabrowser.MainActivity">
             <parameter
                 android:name="media.@type"
@@ -33788,7 +33794,7 @@ unqualifiedResLocale=en
 
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
-            android:targetPackage="com.carlosrpg.aabrowser"
+            android:targetPackage="ro.octavian.motion"
             android:targetClass="com.kododake.aabrowser.MainActivity">
             <parameter
                 android:name="media.@type"
@@ -33807,7 +33813,7 @@ unqualifiedResLocale=en
 
         <intent
             android:action="android.media.action.MEDIA_PLAY_FROM_SEARCH"
-            android:targetPackage="com.carlosrpg.aabrowser"
+            android:targetPackage="ro.octavian.motion"
             android:targetClass="com.kododake.aabrowser.MainActivity">
             <parameter
                 android:name="media.name"
@@ -34132,7 +34138,6 @@ class YouTubeMixesParserTest {
 // Top-level build file where you can add configuration options common to all sub-projects/modules.
 plugins {
     alias(libs.plugins.android.application) apply false
-    alias(libs.plugins.kotlin.android) apply false
     alias(libs.plugins.kotlin.compose) apply false
 }
 
@@ -37378,7 +37383,7 @@ try {
     Write-Host "Install with: adb install -r `"<apk>`""
     Write-Host ''
     Write-Host 'If a differently signed build is currently installed, uninstall it once before installing this release:' -ForegroundColor Yellow
-    Write-Host 'adb uninstall com.carlosrpg.aabrowser'
+    Write-Host 'adb uninstall ro.octavian.motion'
     Write-Host "adb install `"<apk>`""
 }
 finally {
@@ -37475,4 +37480,4 @@ include(":app")
  
 ===== END FILE: settings.gradle.kts =====
 
-SUMMARY: text files exported=343; redacted or private-key files=1; unreadable or oversized=0
+SUMMARY: text files exported=344; redacted or private-key files=1; unreadable or oversized=0

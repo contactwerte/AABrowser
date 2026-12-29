@@ -98,9 +98,9 @@ jobs:
             -validity 1 \
             -dname "CN=CI Validation, O=Motion"
           {
-            echo "RELEASE_STORE_PASSWORD=ci-validation"
+            echo "RELEASE_[REDACTED]"
             echo "RELEASE_KEY_ALIAS=ci-validation"
-            echo "RELEASE_KEY_PASSWORD=ci-validation"
+            echo "RELEASE_[REDACTED]"
           } >> "$GITHUB_ENV"
 
       - name: Make Gradle wrapper executable

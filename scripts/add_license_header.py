@@ -6,6 +6,7 @@ from pathlib import Path
 
 # Standard GPLv3 header
 STANDARD_HEADER = """/*
+ * Motion — Copyright (C) 2026 Octavian (https://github.com/contactwerte/Motion)
  * Copyright (C) 2025 AABrowser Contributors (https://github.com/kododake/AABrowser)
  * Modifications Copyright (C) 2026 AA Browser Motion Contributors (https://github.com/carlosrpg/AABrowser-Motion)
  *
@@ -64,8 +65,8 @@ def main():
     parser.add_argument(
         "--target-dir",
         type=str,
-        default="app/src/main/java/com/kododake/aabrowser",
-        help="Target directory to scan (default: app/src/main/java/com/kododake/aabrowser)"
+        default="app/src/main/java/ro/octavian/motion",
+        help="Target directory to scan (default: app/src/main/java/ro/octavian/motion)"
     )
     parser.add_argument(
         "--dry-run",

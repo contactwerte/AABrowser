@@ -14,7 +14,7 @@
             android:exported="false"
             android:label="@string/gecko_sign_in_title"
             android:resizeableActivity="true"
-            android:theme="@style/Theme.AABrowser"
+            android:theme="@style/Theme.Motion"
             android:windowSoftInputMode="adjustResize">
             <meta-data
                 android:name="distractionOptimized"

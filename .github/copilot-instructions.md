@@ -22,13 +22,13 @@ The current implementation targets standard Android first. The planned platform 
 ```
 
 - Run one local JUnit test with:
-  `.\gradlew.bat app:testStandardDebugUnitTest --tests "com.kododake.aabrowser.ExampleUnitTest.addition_isCorrect"`
+  `.\gradlew.bat app:testStandardDebugUnitTest --tests "ro.octavian.motion.ExampleUnitTest.addition_isCorrect"`
 - `.\scripts\build-phone-apk.ps1` is the preferred Windows command and produces only the signed release APK. Use `-Clean` for a clean build and `-RunTests` to run unit tests first.
 - Run `.\scripts\setup-release-signing.ps1` once before the first scripted build. The ignored `release.keystore` and `local.properties` must be backed up and reused for upgrades.
 - Run all instrumentation tests on a connected API 30+ device/emulator with:
   `.\gradlew.bat app:connectedStandardDebugAndroidTest`
 - Run one instrumentation test with:
-  `.\gradlew.bat app:connectedStandardDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=com.kododake.aabrowser.ExampleInstrumentedTest#useAppContext"`
+  `.\gradlew.bat app:connectedStandardDebugAndroidTest "-Pandroid.testInstrumentationRunnerArguments.class=ro.octavian.motion.ExampleInstrumentedTest#useAppContext"`
 - `app:assembleDebug` builds both product flavors; each finalizes with `app:<flavor>DebugRenameApk`, writing `Motion-<version>_debug.apk` (standard) and `Motion-<version>-automotive-arm64_debug.apk` under `app/build/renamedApks/<flavor>Debug/`.
 - Release builds are currently unminified and use the `release` signing configuration. Signing values are resolved from Gradle properties, `local.properties`, or environment variables named `RELEASE_STORE_FILE`, `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD`.
 - There is no separate ktlint/detekt task; Android Lint is the repository's lint surface.
@@ -36,7 +36,7 @@ The current implementation targets standard Android first. The planned platform 
 
 ## Architecture
 
-- This is a single `:app` Android application forked from `kododake/AABrowser`. The package/application ID remains `com.kododake.aabrowser` for compatibility, while user-facing branding is Motion and release URLs use `carlosrpg/AABrowser-Motion`. `MainActivity` is the lifecycle and callback host, while `BrowserManagers` lazily constructs the manager graph for tabs, navigation, bookmarks, the start page, permissions, theme, overlays, and UI.
+- This is a single `:app` Android application (Motion, GPLv3, derived from AA Browser). The code namespace and application ID are `ro.octavian.motion`; release URLs use `contactwerte/Motion`. `MainActivity` is the lifecycle and callback host, while `BrowserManagers` lazily constructs the manager graph for tabs, navigation, bookmarks, the start page, permissions, theme, overlays, and UI.
 - Cross-manager dependencies are intentionally routed through `BrowserManagersProvider`, `MainActivityCallbackFactory`, `WebBrowserCallbackFactory`, and small callback interfaces/data classes. Preserve this pattern when adding behavior; directly constructing or retaining peer managers can reintroduce initialization cycles.
 - Each browser tab owns a real `WebView` and `SpeechRecognitionBridge`. `TabManager` controls the tab list and active tab, `BrowserTabFactory` creates configured tabs, and `ConfiguredWebView.kt` owns WebView settings and cleanup extensions. Tab close/destroy paths must release the speech bridge and call `WebView.releaseCompletely()`.
 - The main screen is a hybrid ViewBinding/Compose UI. `activity_main.xml` supplies the WebView/start-page containers and several `ComposeView` hosts; feature-specific `*Views`/`*ComposeHelper` objects install Compose content into those hosts. `SettingsActivity` is the exception and uses a full Compose content root.
@@ -47,7 +47,7 @@ The current implementation targets standard Android first. The planned platform 
 
 ## Repository conventions
 
-- Production Kotlin files under `app/src/main/java/com/kododake/aabrowser` use the repository GPLv3 header. Run `python scripts/add_license_header.py --dry-run` to check files or omit `--dry-run` to add missing headers.
+- Production Kotlin files under `app/src/main/java/ro/octavian/motion` use the repository GPLv3 header. Run `python scripts/add_license_header.py --dry-run` to check files or omit `--dry-run` to add missing headers.
 - Keep dependencies and plugin versions in `gradle/libs.versions.toml` and consume their aliases from Gradle scripts. The Google OSS licenses buildscript plugin is an exception.
 - Use `BrowserPreferences` rather than accessing `SharedPreferences` from feature or UI code. Preference readers sanitize stored values; URL persistence accepts only normalized HTTP(S) URLs through `UrlFormatter`.
 - Treat `BrowserTab` as an immutable snapshot: update URL, title, and active-state data with `copy` and replace the list entry. After tab changes, persist the session and refresh the Compose tab model where the existing flow does so.

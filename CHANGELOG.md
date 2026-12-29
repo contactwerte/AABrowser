@@ -1,52 +1,10 @@
 # Changelog
 
-## Unreleased
-- Android 17: local network addresses (Home Assistant, a router, a NAS) open again. Motion now asks for the local network permission the first time one is blocked; in the car, where no prompt can be shown, the error page says how to allow it on the phone.
-- Android Automotive APK: every page now runs on the bundled GeckoView instead of the head unit's system WebView (Chromium 95, which current YouTube crashes). All of Motion stays the same on top: tabs, menu, media controls, Mixes, voice search, fullscreen, desktop mode. The phone/Android Auto APK keeps using the WebView.
-- Car media controls follow the tab that is playing: pause, play and next keep working when another tab is open or the app is in the background.
-- Android Automotive: the playing track shows on the instrument cluster reliably. Players that pick "the playing session" only when the list of media sessions changes (the cluster's track feed) were sometimes left on another source, because Motion's session became active before it reported playing; it now reports its state first and announces itself again whenever playback starts. The head unit also clears the cluster's track each time an app is granted audio focus, so Motion now asks for focus only when it does not already hold it (not on every new video), and announces itself again just after a grant so the track is sent again.
-- Android Automotive: a YouTube video opened by link, bookmark or restored page starts playing (GeckoView only loaded it).
-- Android Automotive: "Show video on cluster" is hidden for now; it does not work with GeckoView yet.
-- Releases are split in two APKs. `Motion-<version>.apk` (phones, Android Auto, Android Automotive) no longer bundles GeckoView and is back to its old size. `Motion-<version>-automotive-<arch>.apk` (arm64, armv7 or x86_64) is for Android Automotive head units and keeps the GeckoView Google sign-in; its native code is now compressed (about 160 MB instead of 264 MB).
-- Android Automotive: sign in to Google through a bundled GeckoView engine (head units ship a WebView too old for Google to accept); the session is then copied into the browser. Phones and Android Auto keep signing in in the WebView.
-- Android Automotive: Google sign-in now starts from the browser's current Google session (the WebView's cookies are copied into GeckoView first), so the account is recognized instead of starting from an old one; cookies that did not change are no longer rewritten when copying back.
-- Android Automotive: new "Show video on cluster" menu switch shows the playing video full screen on the instrument cluster; media buttons keep working, and the next video in a mix goes there too.
-- "Request full screen" now really uses the whole screen on Android Automotive (no empty bands where the system bars were).
-- Car media controls keep showing the playing video: a brief gap while YouTube changes video no longer clears them, title and thumbnail stay consistent during track changes, and failed thumbnails are retried.
-- Car media controls no longer lose the playing video: on pages with several players (YouTube's main or mini player next to thumbnail previews, Shorts) the real player is followed instead of the first one found, so a muted preview can no longer show up as "playing" and vanish again; a video change (next in a mix, the "up next" countdown, an ad boundary) is no longer reported as a stop; and if the page stops answering, the controls are cleared and come back by themselves once it answers. Car play, pause, skip and seek act on that same player.
-- Car media buttons respond faster: play, pause, skip and seek now show on the car's media controls right away instead of up to 3 seconds later.
-- Media that starts muted (YouTube's "Tap to unmute", or another site's main player) is unmuted automatically; a mute you chose is kept.
-- Maximizing a YouTube video (Mixes, maximized restore, the fullscreen control) now works on older WebViews such as 95, which ignored the scripted fullscreen request.
-- After a Google sign-in, a restart reopens the previous page instead of the sign-in screen.
-- New optional "Block YouTube ads" setting (off by default) removes YouTube ads while keeping YouTube's own player.
-- Default bookmarks are now the start page quick links; untouched old default bookmarks are replaced, customized ones are kept.
-- The floating mic (voice search) button shows only on YouTube pages.
-- The Mixes button shows on any site once mixes have been loaded from YouTube (and stays hidden until then).
-- Android Automotive: hide the extra media tile in the car launcher and allow the browser while driving (when installed from a permitted store).
-- Support Android 11/API 30 and newer (was Android 15), so the same APK installs on Android Automotive OS 11 head units.
-- Add an eye button beside the temporary controls that hides the menu button and media controls immediately.
-- Fade bottom sheets while they are being dragged (opacity configurable under In-app controls, default 20%) so the page behind stays visible.
-- Add a Mixes tab on YouTube pages that lists the signed-in user's mixes (thumbnail and title); tapping one plays it and maximizes the player once it is playing.
-- Add a large mic button beside the temporary controls: speak a query to open the YouTube results for it.
-- Remember whether media was playing maximized and restore that together with the playback position.
-- A maximized video keeps playing when the browser window is hidden (Android Auto split-screen tile left for the map, phone app in the background).
-- Android Auto (fullscreen entry): keep playing when the head unit hides Android Auto (native car UI in front); the browser is parked off-screen instead of destroyed and reattached when Android Auto returns.
-- Preserve browser media playback when the host loses focus, and save/restore the media position if the page is recreated.
-- Correct YouTube next/previous availability and actions using the player controls, including hiding unavailable actions on Shorts.
-- Add a fullscreen player control for pages with a supported fullscreen button; reveal media controls and the menu FAB on touch during fullscreen playback.
-- Keep text entered with the Android Auto keyboard actionable even when no search suggestions are returned.
-- Update the default start-page sites.
-- Keep media playing in the background when the app is not on top, on the phone and in Android Auto.
-- Previous restarts the current video when it is more than 10 seconds in; otherwise it goes to the previous item.
-- Long-pressing next/previous (car keys and on-screen buttons) seeks forward/backward; a tap still skips.
-- Add media resumption support: the last played page is offered as a resumable item and playing it reopens the browser. Android Auto does not currently use this to pick its startup media source.
-- Fix next/previous taps being treated as long presses (always seeking), and on-screen buttons acting on the other browser when the phone and car browsers are both open.
-- Fix holding an on-screen next/previous button continuing to seek after release.
-- In portrait, show the fullscreen control above the menu button, at the same size as the media controls.
-- CI now versions the app with semantic versioning: each main build bumps only the PATCH of the latest `vX.Y.Z` tag and publishes a `vX.Y.Z` release; major/minor bumps are made by pushing a `vX.Y.Z` tag manually, which builds and releases that exact version. The version code is derived from the version. Local builds use the next patch after the latest tag with a `-dev` suffix, so they install over CI builds (same signing key).
-- Rebranded the fork as AA Browser Motion, maintained by carlosrpg.
-- Added automated main-branch APK prereleases through GitHub Actions.
-- Added a startup safety notice with a persistent "Don't show again" option.
-- Disabled the upstream project's analytics endpoint in this fork.
-- Added new User Agent profiles (Firefox, Edge, Samsung Internet).
-- Added a Custom User Agent profile with user-defined string.
+## 1.0 — Motion
+- New identity: Motion, maintained by Octavian (`ro.octavian.motion`, https://github.com/contactwerte/Motion).
+- Default start page: Google, YouTube, Orange TV Go, Facebook, two empty slots.
+- YouTube videos fill the screen automatically when a new video starts; Reset keeps the current video unfilled. Reset now really restores the page (it did nothing before).
+- Audio-only mode: playback continues when Android Auto closes the video screen (e.g. when Waze opens), resumes from the same position, and hands back to the video screen when it is reopened.
+- "Full Motion" button in the car media player and in the phone notification brings the video screen back.
+- Removed the donation section from the start page and the donation settings.
+- Removed the upstream promotional bookmark.

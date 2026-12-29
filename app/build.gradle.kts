@@ -17,7 +17,7 @@ val automotiveAbis = (findProperty("abiFilters") as String?)
     ?: listOf("arm64-v8a")
 
 android {
-    namespace = "com.kododake.aabrowser"
+    namespace = "ro.octavian.motion"
     // 37.2: GeckoView 159's AAR metadata requires compiling against API 37 minor 2.
     compileSdk {
         version = release(37) {

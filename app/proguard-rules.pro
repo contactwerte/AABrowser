@@ -27,4 +27,4 @@
 }
 -keepclassmembers class androidx.compose.foundation.lazy.LazyListScrollPosition {
     private java.lang.Object lastKnownFirstItemKey;
-}
+}

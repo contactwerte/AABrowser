@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">Motion</string>
-    <string name="app_credit">Motion — by carlosrpg</string>
-    <string name="author_name">carlosrpg</string>
+    <string name="app_credit">Motion — by Octavian</string>
+    <string name="author_name">Octavian</string>
     <string name="menu_title">Motion Browser</string>
     <string name="menu_close">Close</string>
     <string name="menu_address_label">Address or search</string>
@@ -186,24 +186,15 @@
     <string name="motion_restrictions_bypass_disable">Disable motion restrictions bypass</string>
 
 
-    <string name="start_page_buy_me_a_coffee">Buy Me a Coffee</string>
-    <string name="start_page_bmc_tab">Buy Me a Coffee</string>
-    <string name="start_page_github_tab">GitHub Sponsors</string>
-    <string name="start_page_bmc_description">Support the original AA Browser project and its continued development. ☕✨</string>
-    <string name="start_page_bmc_url">https://buymeacoffee.com/kododake</string>
-    <string name="settings_sponsors">Sponsors</string>
-    <string name="settings_sponsors_description">Support the original AA Browser project and its contributors. 🚀</string>
-    <string name="settings_sponsors_tab_github">GitHub Sponsors</string>
-    <string name="settings_sponsors_open_github_sponsors">Open Sponsors Page</string>
 
     
     <string name="settings_license">License</string>
-    <string name="settings_license_description">Motion is a GPLv3 fork maintained at https://github.com/carlosrpg/AABrowser-Motion.\nOriginal AA Browser source and attribution: https://github.com/kododake/AABrowser.</string>
+    <string name="settings_license_description">https://github.com/contactwerte/Motion\nGPLv3 · based on AA Browser</string>
     
     <string name="open_source_view_licenses">View open-source licenses</string>
     <string name="open_source_licenses_title">Open-source Licenses</string>
     
-    <string name="developer_name">carlosrpg (Fork maintainer)</string>
+    <string name="developer_name">Octavian (GitHub)</string>
     <string name="menu_start_page">Start Page</string>
     <string name="menu_start_page_add_current">Add current page to start page</string>
     <string name="menu_home_page_set_current">Set current page as home page</string>
@@ -300,8 +291,6 @@
     <string name="keyboard_next">Next</string>
     <string name="keyboard_previous">Previous</string>
     <string name="keyboard_go">Go</string>
-    <string name="sponsor_bmc_qr_accessibility">Buy Me a Coffee QR Code</string>
-    <string name="sponsor_github_qr_accessibility">GitHub Sponsors QR Code</string>
 
     <!-- Google sign-in via GeckoView -->
     <string name="gecko_sign_in_title">Google sign-in</string>

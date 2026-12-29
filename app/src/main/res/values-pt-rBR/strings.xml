@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Motion</string>
-    <string name="app_credit">Motion — por carlosrpg</string>
-    <string name="author_name">carlosrpg</string>
+    <string name="app_credit">Motion — por Octavian</string>
+    <string name="author_name">Octavian</string>
     <string name="menu_title">Navegador Motion</string>
     <string name="menu_close">Fechar</string>
     <string name="menu_address_label">Endereço ou pesquisa</string>
@@ -186,23 +186,14 @@
     <string name="motion_restrictions_bypass_enable">Ignorar restrições de movimento</string>
     <string name="motion_restrictions_bypass_disable">Parar de ignorar restrições de movimento</string>
 
-    <string name="start_page_buy_me_a_coffee">Buy Me a Coffee</string>
-    <string name="start_page_bmc_tab">Buy Me a Coffee</string>
-    <string name="start_page_github_tab">GitHub Sponsors</string>
-    <string name="start_page_bmc_description">Apoie o projeto AA Browser original e seu desenvolvimento contínuo. ☕✨</string>
-    <string name="start_page_bmc_url">https://buymeacoffee.com/kododake</string>
-    <string name="settings_sponsors">Apoie o projeto</string>
-    <string name="settings_sponsors_description">Apoie o projeto AA Browser original e seus colaboradores. 🚀</string>
-    <string name="settings_sponsors_tab_github">GitHub Sponsors</string>
-    <string name="settings_sponsors_open_github_sponsors">Abrir página de apoiadores</string>
 
     <string name="settings_license">Licença</string>
-    <string name="settings_license_description">Motion é um fork sob a licença GPLv3, mantido em https://github.com/carlosrpg/AABrowser-Motion.\nCódigo-fonte e atribuição do AA Browser original: https://github.com/kododake/AABrowser.</string>
+    <string name="settings_license_description">https://github.com/contactwerte/Motion\nGPLv3 · baseado no AA Browser</string>
 
     <string name="open_source_view_licenses">Ver licenças de código aberto</string>
     <string name="open_source_licenses_title">Licenças de código aberto</string>
 
-    <string name="developer_name">carlosrpg (mantenedor do fork)</string>
+    <string name="developer_name">Octavian (GitHub)</string>
     <string name="menu_start_page">Início</string>
     <string name="menu_start_page_add_current">Adicionar página atual à página de início</string>
     <string name="menu_home_page_set_current">Definir página atual como página inicial</string>
@@ -299,8 +290,6 @@
     <string name="keyboard_next">Próximo</string>
     <string name="keyboard_previous">Anterior</string>
     <string name="keyboard_go">Ir</string>
-    <string name="sponsor_bmc_qr_accessibility">QR Code do Buy Me a Coffee</string>
-    <string name="sponsor_github_qr_accessibility">QR Code do GitHub Sponsors</string>
 
     <!-- Login do Google via GeckoView -->
     <string name="gecko_sign_in_title">Login do Google</string>

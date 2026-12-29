@@ -4,7 +4,7 @@
   "version": "1.0",
   "description": "Runs the app's page scripts in GeckoView, like WebView's evaluateJavascript and document-start scripts.",
   "browser_specific_settings": {
-    "gecko": { "id": "page-bridge@motion.carlosrpg" }
+    "gecko": { "id": "page-bridge@motion.octavian" }
   },
   "permissions": ["nativeMessaging", "nativeMessagingFromContent", "geckoViewAddons", "<all_urls>"],
   "background": {

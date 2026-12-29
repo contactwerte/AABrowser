@@ -1,8 +1,4 @@
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:drawable="@drawable/ic_fullscreen_browser"
-        android:insetLeft="21dp"
-        android:insetTop="21dp"
-        android:insetRight="21dp"
-        android:insetBottom="21dp" />
-</layer-list>
+<?xml version="1.0" encoding="utf-8"?>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/motion_icon_foreground"
+    android:gravity="fill" />

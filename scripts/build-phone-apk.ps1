@@ -168,14 +168,14 @@ try {
             'com.google.android.gms.car.application',
             'androidx.car.app.minCarApiLevel',
             'androidx.car.app.ACCESS_SURFACE',
-            'com.kododake.aabrowser.car.SplitScreenProjectionService',
+            'ro.octavian.motion.car.SplitScreenProjectionService',
             'com.google.android.gms.car.category.CATEGORY_PROJECTION',
             'com.google.android.gms.car.category.CATEGORY_PROJECTION_OEM',
-            'com.kododake.aabrowser.car.FullscreenCarService',
+            'ro.octavian.motion.car.FullscreenCarService',
             'androidx.car.app.CarAppService',
             'androidx.car.app.category.NAVIGATION',
             'androidx.car.app.NAVIGATION_TEMPLATES',
-            'com.kododake.aabrowser.MainActivity',
+            'ro.octavian.motion.MainActivity',
             'android.intent.category.LAUNCHER'
         )
         foreach ($entry in $requiredManifestEntries) {

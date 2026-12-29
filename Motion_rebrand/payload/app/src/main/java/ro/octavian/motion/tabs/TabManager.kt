@@ -1,0 +1,289 @@
+/*
+ * Motion — Copyright (C) 2026 Octavian (https://github.com/contactwerte/Motion)
+ * Copyright (C) 2025 AABrowser Contributors (https://github.com/kododake/AABrowser)
+ *
+ * This program is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program.  If not, see <https://gnu.org>.
+ */
+
+package ro.octavian.motion.tabs
+
+import android.view.View
+import android.content.Context
+import android.widget.Toast
+import androidx.compose.runtime.mutableStateOf
+import ro.octavian.motion.R
+import ro.octavian.motion.bookmarks.BookmarkIconUtils
+import ro.octavian.motion.bookmarks.BookmarkManager
+import ro.octavian.motion.data.BrowserPreferences
+import ro.octavian.motion.databinding.ActivityMainBinding
+import ro.octavian.motion.model.UserAgentProfile
+import ro.octavian.motion.ui.compose.screens.tabs.TabItemUi
+
+class TabManager(
+    private val context: Context,
+    private val binding: ActivityMainBinding,
+    private val bookmarkManager: BookmarkManager,
+    private val callbacks: TabCallbacks
+) {
+
+    val browserTabs = mutableListOf<BrowserTab>()
+    var activeTabId: Long? = null
+    private var nextTabId: Long = 1L
+
+    internal val isOpenedFromMenuState = mutableStateOf(false)
+    val isOpenedFromMenu: Boolean
+        get() = isOpenedFromMenuState.value
+
+    internal val isVisibleState = mutableStateOf(false)
+    internal val keepScrimState = mutableStateOf(false)
+    internal val tabsState = mutableStateOf<List<TabItemUi>>(emptyList())
+
+    val activeTab: BrowserTab?
+        get() = browserTabs.firstOrNull { it.id == activeTabId }
+
+    init {
+        setupComposeTabs()
+    }
+
+    private fun setupComposeTabs() {
+        TabComposeHelper.setupComposeTabs(this, context, binding, callbacks)
+    }
+
+    fun initializeTabs(
+        intentUrl: String?,
+        homePageUrl: String?,
+        lastVisitedUrl: String?,
+        restoreTabsOnLaunch: Boolean,
+        resumeLastPageOnLaunch: Boolean,
+        shouldForceSessionRestore: Boolean
+    ) {
+        TabInitializer.initialize(
+            context = context,
+            intentUrl = intentUrl,
+            homePageUrl = homePageUrl,
+            lastVisitedUrl = lastVisitedUrl,
+            restoreTabsOnLaunch = restoreTabsOnLaunch,
+            resumeLastPageOnLaunch = resumeLastPageOnLaunch,
+            shouldForceSessionRestore = shouldForceSessionRestore,
+            createTab = { url, title, activate ->
+                createBrowserTab(url, title, activate)
+            },
+            switchToTab = ::switchToTab,
+            getTabIdAtIndex = { idx -> browserTabs.getOrNull(idx)?.id },
+            getTabsCount = { browserTabs.size }
+        )
+    }
+
+    fun createBrowserTab(initialUrl: String?, initialTitle: String = "", activate: Boolean): BrowserTab? {
+        if (browserTabs.size >= BrowserPreferences.MAX_OPEN_TABS) {
+            val message = context.getString(R.string.tab_manager_max_tabs, BrowserPreferences.MAX_OPEN_TABS)
+            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            refreshTabs()
+            return null
+        }
+
+        val tab = BrowserTabFactory.createTab(
+            context = context,
+            tabId = nextTabId++,
+            initialUrl = initialUrl,
+            initialTitle = initialTitle,
+            activate = activate,
+            createBrowserCallbacks = callbacks::buildBrowserCallbacks,
+            onRequestSpeechMicrophone = callbacks::requestSpeechRecognitionMicrophoneAccess,
+            onSanitizeJsExternalUrl = callbacks::sanitizeJsExternalUrl,
+            onOpenUriExternally = callbacks::openUriExternally,
+            onShowMenuButtonTemporarily = callbacks::showMenuButtonTemporarily,
+            onPageDragChanged = callbacks::onPageDragChanged
+        )
+
+        binding.webViewContainer.addView(tab.page.view)
+        browserTabs.add(tab)
+
+        if (activate) {
+            switchToTab(tab.id)
+        } else {
+            persistTabSession()
+            refreshTabs()
+        }
+        return tab
+    }
+
+    fun createNewTab(activate: Boolean): BrowserTab? {
+        val initialUrl = BrowserPreferences.getHomePageUrl(context)
+        return createBrowserTab(initialUrl, if (initialUrl.isNullOrBlank()) context.getString(R.string.tab_manager_blank_title) else "", activate)
+    }
+
+    fun switchToTab(tabId: Long) {
+        TabSwitcher.switchToTab(
+            tabId = tabId,
+            browserTabs = browserTabs,
+            activeTabId = activeTabId,
+            binding = binding,
+            callbacks = callbacks,
+            displayTitleForTab = ::displayTitleForTab,
+            onActiveTabChanged = { activeTabId = it }
+        )
+        persistTabSession()
+        refreshTabs()
+    }
+
+    fun closeTab(tabId: Long, onSpeechTabClosed: () -> Unit) {
+        val index = browserTabs.indexOfFirst { it.id == tabId }
+        if (index < 0) return
+
+        val removedTab = browserTabs.removeAt(index)
+        onSpeechTabClosed()
+
+        binding.webViewContainer.removeView(removedTab.page.view)
+        removedTab.page.release()
+
+        if (browserTabs.isEmpty()) {
+            createNewTab(activate = true)
+            return
+        }
+
+        if (activeTabId == removedTab.id) {
+            val nextIndex = index.coerceAtMost(browserTabs.lastIndex)
+            switchToTab(browserTabs[nextIndex].id)
+        } else {
+            persistTabSession()
+            refreshTabs()
+        }
+    }
+
+    fun persistTabSession() {
+        TabStateStore.persistTabSession(context, browserTabs, activeTabId)
+    }
+
+    fun refreshTabs() {
+        tabsState.value = browserTabs.map { tab ->
+            TabItemUi(
+                id = tab.id,
+                title = displayTitleForTab(tab),
+                url = tab.currentUrl,
+                isActive = (tab.id == activeTabId)
+            )
+        }
+    }
+
+    fun displayTitleForTab(tab: BrowserTab): String {
+        return when {
+            tab.currentTitle.isNotBlank() -> tab.currentTitle
+            tab.currentUrl.isNotBlank() -> bookmarkManager.displayTitleForUrl(tab.currentUrl)
+            else -> context.getString(R.string.tab_manager_blank_title)
+        }
+    }
+
+    fun showTabManager(fromMenu: Boolean = false) {
+        isOpenedFromMenuState.value = fromMenu
+        binding.menuComposeView.visibility = View.GONE
+        binding.bookmarkComposeView.visibility = View.GONE
+        binding.qrCodeComposeView.visibility = View.GONE
+        binding.versionComposeView.visibility = View.GONE
+        binding.settingsComposeView.visibility = View.GONE
+        binding.menuOverlay.visibility = View.VISIBLE
+        binding.tabComposeView.visibility = View.VISIBLE
+        isVisibleState.value = true
+        refreshTabs()
+    }
+
+    fun returnToMenu() {
+        keepScrimState.value = true
+        isVisibleState.value = false
+        binding.tabComposeView.visibility = View.GONE
+        callbacks.onReturnToMenuRequested()
+    }
+
+    fun reorderTabs(fromIndex: Int, toIndex: Int) {
+        if (fromIndex in browserTabs.indices && toIndex in browserTabs.indices && fromIndex != toIndex) {
+            val moved = browserTabs.removeAt(fromIndex)
+            browserTabs.add(toIndex, moved)
+            refreshTabs()
+        }
+    }
+
+    fun commitTabReorder() {
+        persistTabSession()
+    }
+
+    fun hideTabManager() {
+        isOpenedFromMenuState.value = false
+        isVisibleState.value = false
+    }
+
+    internal fun onTabDismissFinished() {
+        val returningToMenu = keepScrimState.value
+        keepScrimState.value = false
+        if (!isVisibleState.value) {
+            binding.tabComposeView.visibility = View.GONE
+            if (!returningToMenu) {
+                callbacks.onDismissOverlaysRequested()
+            }
+        }
+    }
+
+    internal inline fun dismissTabManagerToPage(action: () -> Unit) {
+        isOpenedFromMenuState.value = false
+        hideTabManager()
+        action()
+        callbacks.onHideMenuOverlay()
+        binding.tabComposeView.visibility = View.GONE
+        binding.menuComposeView.visibility = View.GONE
+        binding.menuOverlay.visibility = View.GONE
+        callbacks.showMenuButtonTemporarily()
+    }
+
+    fun updateTabUrl(tabId: Long, url: String) {
+        val index = browserTabs.indexOfFirst { it.id == tabId }
+        if (index >= 0) {
+            browserTabs[index] = browserTabs[index].copy(currentUrl = url)
+            persistTabSession()
+        }
+    }
+
+    fun updateTabTitle(tabId: Long, title: String) {
+        val index = browserTabs.indexOfFirst { it.id == tabId }
+        if (index >= 0) {
+            browserTabs[index] = browserTabs[index].copy(currentTitle = title)
+            persistTabSession()
+        }
+    }
+
+    fun updateTabUrlAndTitle(tabId: Long, url: String, title: String) {
+        val index = browserTabs.indexOfFirst { it.id == tabId }
+        if (index >= 0) {
+            browserTabs[index] = browserTabs[index].copy(currentUrl = url, currentTitle = title)
+            persistTabSession()
+        }
+    }
+
+    fun resetActiveTabSession(newUrl: String): BrowserTab? =
+        TabSessionResetter.resetActiveTab(context, binding, browserTabs, activeTabId, callbacks, newUrl)
+
+    fun destroy() {
+        browserTabs.forEach { tab -> tab.page.release() }
+        binding.webViewContainer.removeAllViews()
+        browserTabs.clear()
+    }
+
+    fun updateDesktopMode(desktop: Boolean, profile: UserAgentProfile) {
+        browserTabs.forEach { tab -> tab.page.applyBrowserIdentity(profile, desktop) }
+    }
+
+    fun updateUserAgentProfile(profile: UserAgentProfile, desktop: Boolean) {
+        browserTabs
+            .filterNot { tab -> tab.page.isBrowserIdentityApplied(profile, desktop) }
+            .forEach { tab -> tab.page.applyBrowserIdentity(profile, desktop) }
+    }
+}

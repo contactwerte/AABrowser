@@ -26,6 +26,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "AABrowserMotion"
+rootProject.name = "Motion"
 include(":app")
  
